@@ -1,0 +1,72 @@
+---
+title: "Technical Analysis: Preliminary Stage"
+author: "Gurpinder Singh"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.width = 9, fig.height = 6)
+```
+
+## Purpose
+
+This document reads the stock symbols from `portfolio.txt`, downloads their daily prices from Yahoo Finance and calculates the mean, median, mode, standard deviation, a 30-day exponential moving average (EMA) and daily return figures of the close price. The results are shown in tables and charts. The functions are stored in `stock_functions.R` and `stock_display.R`.
+
+## 1. Packages and functions
+
+```{r packages}
+source("stock_functions.R")
+prepare_packages()      # installs quantmod, TTR and ggplot2 when they are missing
+source("stock_display.R")
+```
+
+## 2. The portfolio
+
+```{r tickers}
+read_portfolio("portfolio.txt")
+```
+
+## 3. Import the data
+
+```{r import}
+stocks <- import_portfolio("portfolio.txt", start = "2024-01-01")
+sapply(stocks, nrow)    # trading days per stock
+```
+
+## 4. Look at the data
+
+```{r display}
+show_portfolio(stocks, n = 5)
+```
+
+## 5. Statistics
+
+```{r stats}
+res <- describe_portfolio(stocks, ema_days = 30)
+knitr::kable(res$stats, digits = 2, caption = "Close price statistics and daily return figures")
+```
+
+## 6. Charts
+
+```{r price}
+plot_price_ema(res$series, ema_days = 30)
+```
+
+```{r volume}
+plot_volume(res$series)
+```
+
+```{r returns}
+plot_returns(res$series)
+```
+
+```{r correlation}
+plot_correlation(res$series)
+```
+
+## Notes
+
+- Data comes from Yahoo Finance through `quantmod::getSymbols()`, so an internet connection is needed.
+- The mode is found after rounding prices to whole dollars, because exact repeats are rare.
+- Avg_Return and Volatility are the mean and standard deviation of the daily percentage returns.
